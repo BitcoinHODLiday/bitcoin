@@ -11,6 +11,13 @@
 #define SECP256K1_PUBLIC_KEY_SIZE 32
 #define SECP256K1_SIGNATURE_SIZE 64
 
+static void schnorr_secure_zero(void *ptr, size_t len) {
+    volatile unsigned char *p = (volatile unsigned char *)ptr;
+    while (len--) {
+        *p++ = 0;
+    }
+}
+
 static secp256k1_context *secp256k1_ctx = NULL;
 static pthread_once_t secp256k1_ctx_once = PTHREAD_ONCE_INIT;
 
@@ -64,8 +71,11 @@ int secp256k1_schnorr_keygen(
             &xonly_pk,
             NULL,
             &keypair)) {
+        schnorr_secure_zero(&keypair, sizeof(keypair));
         return SECP256K1_SCHNORR_ERR_KEY;
     }
+
+    schnorr_secure_zero(&keypair, sizeof(keypair));
 
     if (!secp256k1_xonly_pubkey_serialize(secp256k1_ctx, pk, &xonly_pk)) {
         return SECP256K1_SCHNORR_ERR_KEY;
@@ -102,7 +112,9 @@ int secp256k1_schnorr_sign(
         return SECP256K1_SCHNORR_ERR_KEY;
     }
 
-    if (!secp256k1_schnorrsig_sign32(secp256k1_ctx, sig, msg32, &keypair, NULL)) {
+    int ok = secp256k1_schnorrsig_sign32(secp256k1_ctx, sig, msg32, &keypair, NULL);
+    schnorr_secure_zero(&keypair, sizeof(keypair));
+    if (!ok) {
         return SECP256K1_SCHNORR_ERR_SIG;
     }
 

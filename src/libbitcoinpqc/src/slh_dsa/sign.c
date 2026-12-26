@@ -54,8 +54,12 @@ int slh_dsa_sha2_128s_sign(
     int result = crypto_sign_signature(sig, siglen, m, mlen, sk);
     DEBUG_PRINT("SLH-DSA sign: signature result = %d, length = %zu\n", result, *siglen);
 
-    /* Restore original random bytes function */
+    /* Restore original random bytes function and wipe deterministic seed */
     slh_dsa_restore_original_random();
+    {
+        volatile unsigned char *p = (volatile unsigned char *)deterministic_seed;
+        for (size_t i = 0; i < sizeof(deterministic_seed); i++) p[i] = 0;
+    }
 
     return result;
 }

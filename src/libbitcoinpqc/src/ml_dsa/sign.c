@@ -65,8 +65,12 @@ int ml_dsa_44_sign(
 
     DEBUG_PRINT("ML-DSA sign: crypto_sign_signature returned %d, temp_siglen = %zu\n", result, temp_siglen);
 
-    /* Restore original random bytes function if we changed it */
+    /* Restore original random bytes function and wipe deterministic seed */
     ml_dsa_restore_original_random();
+    {
+        volatile unsigned char *p = (volatile unsigned char *)deterministic_seed;
+        for (size_t i = 0; i < sizeof(deterministic_seed); i++) p[i] = 0;
+    }
 
     /* Only copy the signature if it was successful */
     if (result == 0) {

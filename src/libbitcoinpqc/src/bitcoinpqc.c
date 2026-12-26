@@ -13,6 +13,24 @@
 #define DEBUG_PRINT(fmt, ...) \
     do { if (BITCOIN_PQC_DEBUG) printf(fmt, ##__VA_ARGS__); } while (0)
 
+
+/* Portable secure memory wipe that compilers cannot optimize away */
+static void bitcoin_pqc_secure_zero(void *ptr, size_t len) {
+    if (!ptr || len == 0) {
+        return;
+    }
+    volatile unsigned char *p = (volatile unsigned char *)ptr;
+    while (len--) {
+        *p++ = 0;
+    }
+}
+
+static int bitcoin_pqc_is_supported_algorithm(bitcoin_pqc_algorithm_t algorithm) {
+    return algorithm == BITCOIN_PQC_SECP256K1_SCHNORR ||
+           algorithm == BITCOIN_PQC_ML_DSA_44 ||
+           algorithm == BITCOIN_PQC_SLH_DSA_SHA2_128S;
+}
+
 size_t bitcoin_pqc_public_key_size(bitcoin_pqc_algorithm_t algorithm) {
     switch (algorithm) {
         case BITCOIN_PQC_SECP256K1_SCHNORR:
@@ -62,6 +80,10 @@ bitcoin_pqc_error_t bitcoin_pqc_keygen(
         return BITCOIN_PQC_ERROR_BAD_ARG;
     }
 
+    if (!bitcoin_pqc_is_supported_algorithm(algorithm)) {
+        return BITCOIN_PQC_ERROR_NOT_IMPLEMENTED;
+    }
+
     if (algorithm == BITCOIN_PQC_SECP256K1_SCHNORR) {
         if (random_data_size < 32) {
             return BITCOIN_PQC_ERROR_BAD_ARG;
@@ -106,6 +128,8 @@ bitcoin_pqc_error_t bitcoin_pqc_keygen(
     }
 
     if (result != 0) {
+        bitcoin_pqc_secure_zero(pk, pk_size);
+        bitcoin_pqc_secure_zero(sk, sk_size);
         free(pk);
         free(sk);
         return BITCOIN_PQC_ERROR_BAD_KEY;
@@ -125,14 +149,14 @@ void bitcoin_pqc_keypair_free(bitcoin_pqc_keypair_t *keypair) {
     if (keypair) {
         if (keypair->public_key) {
             // Clear public key memory before freeing
-            memset(keypair->public_key, 0, keypair->public_key_size);
+            bitcoin_pqc_secure_zero(keypair->public_key, keypair->public_key_size);
             free(keypair->public_key);
             keypair->public_key = NULL;
         }
 
         if (keypair->secret_key) {
             // Clear secret key memory before freeing
-            memset(keypair->secret_key, 0, keypair->secret_key_size);
+            bitcoin_pqc_secure_zero(keypair->secret_key, keypair->secret_key_size);
             free(keypair->secret_key);
             keypair->secret_key = NULL;
         }
@@ -158,6 +182,10 @@ bitcoin_pqc_error_t bitcoin_pqc_sign(
 
     DEBUG_PRINT("bitcoin_pqc_sign: algorithm=%d, message_size=%zu, secret_key_size=%zu\n",
            algorithm, message_size, secret_key_size);
+
+    if (!bitcoin_pqc_is_supported_algorithm(algorithm)) {
+        return BITCOIN_PQC_ERROR_NOT_IMPLEMENTED;
+    }
 
     // Check if secret key size matches the expected size for the algorithm
     if (secret_key_size != bitcoin_pqc_secret_key_size(algorithm)) {
@@ -242,7 +270,7 @@ void bitcoin_pqc_signature_free(bitcoin_pqc_signature_t *signature) {
     if (signature) {
         if (signature->signature) {
             // Clear signature memory before freeing
-            memset(signature->signature, 0, signature->signature_size);
+            bitcoin_pqc_secure_zero(signature->signature, signature->signature_size);
             free(signature->signature);
             signature->signature = NULL;
         }
@@ -269,6 +297,10 @@ bitcoin_pqc_error_t bitcoin_pqc_verify(
 
     DEBUG_PRINT("bitcoin_pqc_verify: algorithm=%d, message_size=%zu, public_key_size=%zu, signature_size=%zu\n",
            algorithm, message_size, public_key_size, signature_size);
+
+    if (!bitcoin_pqc_is_supported_algorithm(algorithm)) {
+        return BITCOIN_PQC_ERROR_NOT_IMPLEMENTED;
+    }
 
     // Check if key size matches the expected size for the algorithm
     if (public_key_size != bitcoin_pqc_public_key_size(algorithm)) {

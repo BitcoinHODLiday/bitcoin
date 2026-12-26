@@ -29,6 +29,9 @@ void ml_dsa_restore_original_random() {
 
 /* Function to derive deterministic randomness from message and key */
 void ml_dsa_derandomize(uint8_t *seed, const uint8_t *m, size_t mlen, const uint8_t *sk) {
+    if (!seed || !sk || (!m && mlen > 0)) {
+        return;
+    }
     /* Use SHAKE-256 to derive deterministic randomness from message and secret key */
     keccak_state state;
 
