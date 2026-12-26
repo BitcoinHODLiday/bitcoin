@@ -2,8 +2,12 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
+#include <addresstype.h>
 #include <chainparams.h>
 #include <consensus/amount.h>
+#include <deploymentinfo.h>
+#include <policy/policy.h>
+#include <script/interpreter.h>
 #include <consensus/merkle.h>
 #include <core_io.h>
 #include <hash.h>
@@ -358,6 +362,58 @@ BOOST_AUTO_TEST_CASE(block_malleation)
         }
         BOOST_CHECK(is_mutated(block, /*check_witness_root=*/true));
     }
+}
+
+
+BOOST_FIXTURE_TEST_CASE(p2mr_block_script_flags_active_regtest, RegTestingSetup)
+{
+    BOOST_CHECK_EQUAL(DeploymentName(Consensus::DEPLOYMENT_P2MR), "p2mr");
+    BOOST_CHECK((MANDATORY_SCRIPT_VERIFY_FLAGS & SCRIPT_VERIFY_P2MR) != 0);
+    BOOST_CHECK((STANDARD_SCRIPT_VERIFY_FLAGS & SCRIPT_VERIFY_P2MR) != 0);
+    BOOST_CHECK((STANDARD_NOT_MANDATORY_VERIFY_FLAGS & SCRIPT_VERIFY_P2MR) == 0);
+
+    ChainstateManager& chainman = *Assert(m_node.chainman);
+    LOCK(cs_main);
+    const CBlockIndex* tip = Assert(chainman.ActiveChain().Tip());
+
+    // DEPLOYMENT_P2MR is ALWAYS_ACTIVE on regtest, so block script flags must enforce SCRIPT_VERIFY_P2MR.
+    const script_verify_flags flags{GetBlockScriptFlags(*tip, chainman)};
+    BOOST_CHECK((flags & SCRIPT_VERIFY_P2MR) != 0);
+
+    // Build a P2MR output (OP_2 <32-byte merkle root>) and verify block flags reject invalid spends.
+    const CScript p2mr_spk = GetScriptForDestination(WitnessV2P2MR{uint256::ONE});
+    const CScript empty_scriptsig;
+    ScriptError serror{SCRIPT_ERR_OK};
+
+    // Empty witness must fail under block consensus flags.
+    const CScriptWitness empty_witness;
+    BOOST_CHECK(!VerifyScript(empty_scriptsig, p2mr_spk, &empty_witness, flags, BaseSignatureChecker(), &serror));
+    BOOST_CHECK_EQUAL(serror, SCRIPT_ERR_WITNESS_PROGRAM_WITNESS_EMPTY);
+
+    // Single-item witness (no key-path spend in P2MR) must fail under block consensus flags.
+    CScriptWitness single_item_witness;
+    single_item_witness.stack.emplace_back(64, 0x01);
+    BOOST_CHECK(!VerifyScript(empty_scriptsig, p2mr_spk, &single_item_witness, flags, BaseSignatureChecker(), &serror));
+    BOOST_CHECK_EQUAL(serror, SCRIPT_ERR_WITNESS_PROGRAM_MISMATCH);
+}
+
+BOOST_FIXTURE_TEST_CASE(p2mr_block_script_flags_inactive_mainnet, TestingSetup)
+{
+    ChainstateManager& chainman = *Assert(m_node.chainman);
+    LOCK(cs_main);
+    const CBlockIndex* tip = Assert(chainman.ActiveChain().Tip());
+
+    // DEPLOYMENT_P2MR is NEVER_ACTIVE by default on mainnet, so block script flags must not set SCRIPT_VERIFY_P2MR.
+    const script_verify_flags flags{GetBlockScriptFlags(*tip, chainman)};
+    BOOST_CHECK((flags & SCRIPT_VERIFY_P2MR) == 0);
+
+    // Before P2MR activates, witness v2 outputs remain upgradable anyone-can-spend under block consensus flags.
+    const CScript p2mr_spk = GetScriptForDestination(WitnessV2P2MR{uint256::ONE});
+    const CScript empty_scriptsig;
+    const CScriptWitness empty_witness;
+    ScriptError serror{SCRIPT_ERR_UNKNOWN_ERROR};
+    BOOST_CHECK(VerifyScript(empty_scriptsig, p2mr_spk, &empty_witness, flags, BaseSignatureChecker(), &serror));
+    BOOST_CHECK_EQUAL(serror, SCRIPT_ERR_OK);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

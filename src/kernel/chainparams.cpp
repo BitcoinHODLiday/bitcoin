@@ -136,6 +136,14 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 1815; // 90%
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 2016;
 
+        // Deployment of P2MR (BIP 360)
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].bit = 3;
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].min_activation_height = 0; // No activation delay
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].threshold = 1815; // 90%
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].period = 2016;
+
         ApplyDeploymentOptions(opts.dep_opts);
 
         consensus.nMinimumChainWork = uint256{"0000000000000000000000000000000000000001128750f82f4c366153a3a030"};
@@ -260,6 +268,14 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 1512; // 75%
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 2016;
 
+        // Deployment of P2MR (BIP 360)
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].bit = 3;
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].min_activation_height = 0; // No activation delay
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].threshold = 1512; // 75%
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].period = 2016;
+
         ApplyDeploymentOptions(opts.dep_opts);
 
         consensus.nMinimumChainWork = uint256{"0000000000000000000000000000000000000000000017dde1c649f3708d14b6"};
@@ -361,6 +377,14 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].min_activation_height = 0; // No activation delay
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 1512; // 75%
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 2016;
+
+        // Deployment of P2MR (BIP 360)
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].bit = 3;
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].min_activation_height = 0; // No activation delay
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].threshold = 1512; // 75%
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].period = 2016;
 
         ApplyDeploymentOptions(opts.dep_opts);
 
@@ -507,6 +531,14 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 1815; // 90%
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 2016;
 
+        // Deployment of P2MR (BIP 360)
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].bit = 3;
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].min_activation_height = 0; // No activation delay
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].threshold = 1815; // 90%
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].period = 2016;
+
         ApplyDeploymentOptions(options.dep_opts);
 
         // message start is defined as the first 4 bytes of the sha256d of the block script
@@ -590,6 +622,14 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].min_activation_height = 0; // No activation delay
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 108; // 75%
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 144; // Faster than normal for regtest (144 instead of 2016)
+
+        // Deployment of P2MR (BIP 360)
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].bit = 3;
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].nStartTime = Consensus::BIP9Deployment::ALWAYS_ACTIVE;
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].min_activation_height = 0; // No activation delay
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].threshold = 108; // 75%
+        consensus.vDeployments[Consensus::DEPLOYMENT_P2MR].period = 144;
 
         consensus.nMinimumChainWork = uint256{};
         consensus.defaultAssumeValid = uint256{};
